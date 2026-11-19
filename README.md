@@ -1,36 +1,74 @@
 # PassEduAI mobile
 
-A lightweight Expo + React Native starter using TypeScript. This setup contains a welcome screen only; authentication, exam practice, AI features, and backend integration are future work.
+The mobile app for [PassEduAI](https://www.passeduai.com): AI-powered CBT exam preparation for Nigerian students. It's built with Expo SDK 58, React Native, TypeScript, Expo Router and NativeWind.
 
 ## Get started
 
-Use Node.js 22.19 or newer in the Node 22 LTS line, with npm.
+Requirements: Node.js 22.19+ (see `.nvmrc`) and pnpm 10 (`corepack enable` sets this up).
 
 ```sh
-npm ci
-npm start
+pnpm install
+cp .env.example .env
+pnpm start
 ```
 
-Install Expo Go on your phone, connect the phone and computer to the same Wi-Fi, and scan the QR code shown by Expo. This starter uses Expo SDK 57, the Expo Go-compatible version at setup time. Expo Go must support the project's SDK version.
+Scan the QR code with Expo Go (phone and computer on the same Wi-Fi). `pnpm android` opens an Android emulator and `pnpm ios` opens the iOS simulator (macOS only).
 
-For an already configured Android emulator, use `npm run android`. `npm run ios` opens the iOS simulator on macOS; Windows users can preview on a physical iPhone through Expo Go.
+## Configuration
 
-## Checks
+| Variable              | Purpose                 |
+| --------------------- | ----------------------- |
+| `EXPO_PUBLIC_API_URL` | Base URL of the backend |
 
-```sh
-npm run typecheck
-npx expo install --check
+`EXPO_PUBLIC_` variables are inlined into the app bundle, so anyone can read them. Never put secrets in them. The app refuses to start if a required variable is missing.
+
+## Scripts
+
+| Command          | What it does                        |
+| ---------------- | ----------------------------------- |
+| `pnpm start`     | Start the Expo dev server           |
+| `pnpm typecheck` | TypeScript check                    |
+| `pnpm lint`      | ESLint (`eslint-config-expo`)       |
+| `pnpm format`    | Prettier, with Tailwind class order |
+| `pnpm check`     | Typecheck, lint and format check    |
+
+Run `pnpm check` before committing.
+
+## Project structure
+
+```
+src/
+  app/              Routes (Expo Router, file-based). Keep these files thin.
+    _layout.tsx     Providers, fonts and the auth guard
+    index.tsx       Sends users to /home or /welcome
+    welcome, login, signup, signup-success, forgot-password
+                    Signed-out screens
+    (app)/          Signed-in screens (/home)
+  components/ui/    Design system: Text, Button, TextField, SegmentedControl,
+                    OptionCard, Chip, Checkbox, ErrorBanner, Logo...
+  theme/            palette.json (shared with Tailwind), gradients, fonts
+  features/<name>/  Everything for one feature: screens, services, types, hooks
+  lib/api/          HTTP client, error types, token refresh hook-in
+  lib/              Cross-cutting helpers (query client, cn)
+  config/env.ts     Typed, validated environment variables
 ```
 
-## Where to begin
+Import from `src` with the `@/` alias, for example `import { Button } from "@/components/ui"`.
 
-- `App.tsx`: the first screen. React Native uses `View` and `Text` for layout and text, and `StyleSheet` for styling.
-- `index.ts`: registers the app with Expo.
-- `app.json`: app name, icons, and platform configuration.
-- `tsconfig.json`: TypeScript configuration with strict checking enabled.
+## Conventions
 
-The icons are Expo template placeholders. No API credentials or production integrations are configured. Keep secrets out of source control; any future `EXPO_PUBLIC_` variable will be visible in the app bundle.
+- **Styling**: use NativeWind `className` with the tokens from `src/theme/palette.json`: `primary` (brand indigo), `accent`, `ink` (text and neutrals), `success`, `danger` and `warning`. Where a prop needs a raw value (icons, gradients), import `colors` from `@/theme`. Never hard-code hex values.
+- **Text**: use `Text` from `@/components/ui` with `weight="..."`. It applies the Plus Jakarta Sans font, which React Native needs as one font family per weight.
+- **Animated views**: Reanimated's `Animated.View` accepts `className` because it's registered in `src/lib/nativewind-interop.ts`. Register any other third-party component there before styling it with classes.
+- **Server data**: use TanStack Query (`useQuery` / `useMutation`) instead of hand-rolled loading state. The API client throws `ApiError` (the server replied with an error) or `NetworkError` (no response).
+- **Auth**: `features/auth/session.ts` keeps the access token in memory and stores the session in SecureStore. API calls attach the token automatically, and on a 401 they refresh it once and retry. The user is logged out only when the server rejects the refresh token, so being offline keeps them signed in.
+- **Routes**: add signed-in screens under `src/app/(app)/`. `Stack.Protected` in the root layout handles redirects.
+- **Sign-in flow**: this mirrors the web app's API contract. Login accepts `{ displayId }`, `{ phone }` or `{ email, password }`. Sign-up generates the CBT ID on the device, sets the password to the phone number, and then calls `PATCH /api/user/prep-type`. The backend has no password reset, so the forgot-password screen points students to the password-free login methods and to support.
 
-## Dependency status
+## Previewing on the web
 
-At initialization, `npm audit` reported five high-severity entries in Expo's tooling dependency chain, involving `node-forge` and `zod`. Its proposed forced fix downgrades Expo to SDK 44 and is not appropriate for this starter. Review upstream fixes before release; do not run `npm audit fix --force` blindly.
+`pnpm web` runs the app in a browser, which is handy for quick UI checks. Phones are still the real target, so always confirm changes in Expo Go.
+
+## Dependency notes
+
+At initialization, `npm audit` reported high-severity entries in Expo's tooling dependency chain (`node-forge`, `zod`). The forced fix it suggests would downgrade Expo, so don't run `audit fix --force`. Check for upstream fixes before release instead.
