@@ -24,7 +24,11 @@
     },
     "plugins": [
       "expo-status-bar",
-      "expo-secure-store"
-    ]
+      "expo-secure-store",
+      "expo-router",
+      "expo-font",
+      "expo-web-browser"
+    ],
+    "scheme": "passeduai"
   }
 }
