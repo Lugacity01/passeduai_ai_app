@@ -1,5 +1,5 @@
 import * as SecureStore from "expo-secure-store";
-import type { User } from "../types/auth.types";
+import type { User } from "./auth.types";
 
 const ACCESS_TOKEN_KEY = "passedu_access_token";
 const REFRESH_TOKEN_KEY = "passedu_refresh_token";
