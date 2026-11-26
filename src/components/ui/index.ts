@@ -3,7 +3,6 @@ export { Checkbox } from "./Checkbox";
 export { Chip } from "./Chip";
 export { ErrorBanner } from "./ErrorBanner";
 export { Icon, type IconName } from "./Icon";
-export { LoadingView } from "./LoadingView";
 export { Logo } from "./Logo";
 export { OptionCard } from "./OptionCard";
 export { Screen } from "./Screen";
