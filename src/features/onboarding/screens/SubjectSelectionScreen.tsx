@@ -14,6 +14,7 @@ import {
   Text,
 } from "@/components/ui";
 import { useAuth } from "@/features/auth";
+import { useStudentSubjects } from "@/features/student/student";
 import { AuthShell } from "@/features/auth/components/AuthShell";
 import { getErrorMessage } from "@/lib/api";
 
@@ -21,7 +22,7 @@ import { SignOutLink } from "../components/SignOutLink";
 import { JAMB_SUBJECT_COUNT, departmentIcon } from "../constants";
 import { onboardingService } from "../onboarding.service";
 import type { Course, Department } from "../onboarding.types";
-import { useAdvance } from "../useAdvance";
+import { useAdvance, useEditMode } from "../useAdvance";
 import { useStepBack } from "../useStepBack";
 
 /** "Use of English" or "English Language", but not "Literature in English". */
@@ -33,9 +34,11 @@ function isEnglish(course: Course) {
 export function SubjectSelectionScreen() {
   const { user } = useAuth();
   const advance = useAdvance();
+  const editing = useEditMode();
   const [department, setDepartment] = useState<Department | null>(null);
   const [step, setStep] = useState<1 | 2>(1);
-  const [picked, setPicked] = useState<number[]>([]);
+  // null until the student touches the list: start from their saved picks.
+  const [touched, setTouched] = useState<number[] | null>(null);
 
   const departmentsQuery = useQuery({
     queryKey: ["departments"],
@@ -52,6 +55,10 @@ export function SubjectSelectionScreen() {
 
   const courses = useMemo(() => coursesQuery.data ?? [], [coursesQuery.data]);
   const english = courses.find(isEnglish);
+  const saved = useStudentSubjects(user!);
+  const picked =
+    touched ??
+    saved.courseIds.filter((id) => courses.some((course) => course.id === id));
   const selectedIds = english
     ? [english.id, ...picked.filter((id) => id !== english.id)]
     : picked;
@@ -69,17 +76,17 @@ export function SubjectSelectionScreen() {
   useStepBack(step === 2, goToStepOne);
 
   const chooseDepartment = (next: Department) => {
-    if (next.id !== department?.id) setPicked([]);
+    if (next.id !== department?.id) setTouched(null);
     setDepartment(next);
   };
 
   const toggleCourse = (id: number) => {
-    setPicked((current) =>
-      current.includes(id)
-        ? current.filter((value) => value !== id)
+    setTouched(
+      picked.includes(id)
+        ? picked.filter((value) => value !== id)
         : selectedIds.length < JAMB_SUBJECT_COUNT
-          ? [...current, id]
-          : current,
+          ? [...picked, id]
+          : picked,
     );
   };
 
@@ -95,9 +102,13 @@ export function SubjectSelectionScreen() {
           : `Choose ${JAMB_SUBJECT_COUNT} subjects, exactly as on your JAMB registration.`
       }
       onBack={
-        step === 2 ? goToStepOne : () => router.replace("/onboarding/prep")
+        step === 2
+          ? goToStepOne
+          : editing
+            ? () => router.back()
+            : () => router.replace("/onboarding/prep")
       }
-      footer={<SignOutLink />}
+      footer={editing ? undefined : <SignOutLink />}
     >
       <StepDots step={step} total={2} className="mb-6" />
 
