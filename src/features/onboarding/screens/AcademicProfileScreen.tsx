@@ -16,6 +16,7 @@ import {
   TextField,
 } from "@/components/ui";
 import { useAuth } from "@/features/auth";
+import { getAcademicProfile } from "@/features/student/student";
 import { AuthShell } from "@/features/auth/components/AuthShell";
 import { UNIVERSITIES } from "@/features/auth/constants";
 import { getErrorMessage } from "@/lib/api";
@@ -37,6 +38,7 @@ import {
 import { onboardingService } from "../onboarding.service";
 import type { AcademicProfile, OlevelGrade } from "../onboarding.types";
 import { getNextRoute } from "../routing";
+import { useEditMode } from "../useAdvance";
 import { useStepBack } from "../useStepBack";
 
 type Step = 1 | 2 | 3 | 4;
@@ -154,17 +156,32 @@ function competitivenessTone(label: string | undefined) {
 
 export function AcademicProfileScreen() {
   const { user, updateUser } = useAuth();
+  const editing = useEditMode();
   const [step, setStep] = useState<Step>(1);
 
-  const [institution, setInstitution] = useState<string | null>(() =>
-    institutionFromDisplayId(user?.displayId),
+  // When editing, start from what the student saved last time.
+  const [saved] = useState(() => (user ? getAcademicProfile(user) : null));
+  const [institution, setInstitution] = useState<string | null>(
+    () => saved?.targetInstitution ?? institutionFromDisplayId(user?.displayId),
   );
-  const [course, setCourse] = useState("");
-  const [score, setScore] = useState("");
-  const [jambPicked, setJambPicked] = useState<string[]>([]);
+  const [course, setCourse] = useState(saved?.targetCourse ?? "");
+  const [score, setScore] = useState(
+    saved?.jambScore != null ? String(saved.jambScore) : "",
+  );
+  const [jambPicked, setJambPicked] = useState<string[]>(
+    () =>
+      saved?.jambSubjects
+        ?.filter((subject) => subject !== ENGLISH)
+        .slice(0, JAMB_SUBJECT_COUNT - 1) ?? [],
+  );
   const [olevel, setOlevel] = useState<
     { subject: string; grade?: OlevelGrade }[]
-  >([]);
+  >(() =>
+    Object.entries(saved?.olevelResults ?? {}).map(([subject, grade]) => ({
+      subject,
+      grade,
+    })),
+  );
   const [showAddSubject, setShowAddSubject] = useState(false);
   const [scoreError, setScoreError] = useState<string | null>(null);
   const [result, setResult] = useState<AcademicProfile | null>(null);
@@ -326,9 +343,12 @@ export function AcademicProfileScreen() {
 
         <Animated.View entering={FadeInDown.duration(400).delay(300)}>
           <Button
-            label="Go to my dashboard"
-            rightIcon="arrow-forward"
-            onPress={() => user && router.replace(getNextRoute(user))}
+            label={editing ? "Done" : "Go to my dashboard"}
+            rightIcon={editing ? "checkmark" : "arrow-forward"}
+            onPress={() => {
+              if (editing && router.canGoBack()) router.back();
+              else if (user) router.replace(getNextRoute(user));
+            }}
             className="mt-8"
           />
         </Animated.View>
@@ -341,8 +361,14 @@ export function AcademicProfileScreen() {
       eyebrow={`Step ${step} of ${FORM_STEPS}`}
       title={copy.title}
       subtitle={copy.subtitle}
-      onBack={step === 1 ? () => router.replace("/onboarding/prep") : goBack}
-      footer={<SignOutLink />}
+      onBack={
+        step !== 1
+          ? goBack
+          : editing
+            ? () => router.back()
+            : () => router.replace("/onboarding/prep")
+      }
+      footer={editing ? undefined : <SignOutLink />}
     >
       <StepDots step={step} total={FORM_STEPS} className="mb-6" />
 
