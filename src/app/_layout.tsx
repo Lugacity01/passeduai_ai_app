@@ -28,7 +28,7 @@ function RootNavigator() {
     <View className="flex-1 bg-primary-950">
       {isLoading ? null : (
         // When a guard turns false, the router falls back to the first
-        // available screen: "index", which redirects to /home or /welcome.
+        // available screen: "index", which picks the right destination.
         <Stack
           screenOptions={{ headerShown: false, animation: "slide_from_right" }}
         >
@@ -55,8 +55,9 @@ function RootNavigator() {
         <AnimatedSplash ready={!isLoading} onFinish={finishSplash} />
       )}
 
-      {/* The splash and signed-out screens sit on the dark brand gradient. */}
-      <StatusBar style={isAuthenticated && splashDone ? "dark" : "light"} />
+      {/* Each screen sets its own status bar style; this one, mounted after
+          the stack, wins only while the splash is showing. */}
+      {splashDone ? null : <StatusBar style="light" />}
     </View>
   );
 }

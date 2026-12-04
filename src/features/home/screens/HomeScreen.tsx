@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { Redirect } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -69,6 +70,7 @@ export function HomeScreen() {
       }}
       showsVerticalScrollIndicator={false}
     >
+      <StatusBar style="dark" />
       <View className="w-full max-w-md gap-6 self-center px-6">
         <View className="flex-row items-center gap-3">
           <View className="h-12 w-12 items-center justify-center rounded-full bg-primary-700">

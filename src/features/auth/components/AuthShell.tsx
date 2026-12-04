@@ -1,5 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import type { ReactNode } from "react";
 import {
   KeyboardAvoidingView,
@@ -47,6 +48,7 @@ export function AuthShell({
 
   return (
     <View className="flex-1 bg-white">
+      <StatusBar style="light" />
       <LinearGradient
         colors={gradients.brand}
         start={{ x: 0, y: 0 }}

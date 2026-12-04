@@ -1,5 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
 import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -30,6 +31,7 @@ export function WelcomeScreen() {
 
   return (
     <View className="flex-1">
+      <StatusBar style="light" />
       <LinearGradient
         colors={gradients.brand}
         start={{ x: 0, y: 0 }}

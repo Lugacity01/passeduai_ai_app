@@ -1,6 +1,7 @@
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
 import { Redirect } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
@@ -50,6 +51,7 @@ export function SignupSuccessScreen() {
       className="flex-1 bg-white px-6"
       style={{ paddingTop: insets.top + 32, paddingBottom: insets.bottom + 24 }}
     >
+      <StatusBar style="dark" />
       <View className="w-full max-w-md flex-1 self-center">
         <View className="flex-1 justify-center">
           <Animated.View
