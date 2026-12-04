@@ -13,6 +13,19 @@ import type {
 import { session } from "./session";
 import { buildDisplayId } from "./validation";
 
+/** GET /api/user/:id/profile wraps the user in `data` (the web reads res.data.data). */
+function unwrapUser(body: unknown): Partial<User> | null {
+  if (!body || typeof body !== "object") return null;
+  const record = body as Record<string, unknown>;
+  const candidate = (record.data ?? record.user ?? record) as Record<
+    string,
+    unknown
+  >;
+  return candidate && typeof candidate === "object" && "id" in candidate
+    ? (candidate as Partial<User>)
+    : null;
+}
+
 export const authService = {
   async login(credentials: LoginCredentials): Promise<User> {
     const response = await api.post<AuthResponse>("/api/login", credentials, {
@@ -61,6 +74,16 @@ export const authService = {
     }
 
     return { user, displayId: user.displayId || displayId };
+  },
+
+  /**
+   * Fetches the latest profile and merges it over what we have, so fields
+   * the endpoint leaves out are kept. Returns null if the shape is unknown.
+   */
+  async fetchProfile(current: User): Promise<User | null> {
+    const body = await api.get<unknown>(`/api/user/${current.id}/profile`);
+    const fresh = unwrapUser(body);
+    return fresh ? { ...current, ...fresh } : null;
   },
 
   /** Ends the session locally, even if the server can't be reached. */
