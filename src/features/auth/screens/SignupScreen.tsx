@@ -11,6 +11,7 @@ import {
   Chip,
   ErrorBanner,
   OptionCard,
+  StepDots,
   Text,
   TextField,
 } from "@/components/ui";
@@ -37,22 +38,6 @@ type DetailErrors = {
   phone?: string | null;
   terms?: boolean;
 };
-
-function StepDots({ step }: { step: Step }) {
-  return (
-    <View className="mb-6 flex-row gap-2">
-      {[1, 2].map((dot) => (
-        <View
-          key={dot}
-          className={cn(
-            "h-1.5 flex-1 rounded-full",
-            dot <= step ? "bg-primary-700" : "bg-ink-100",
-          )}
-        />
-      ))}
-    </View>
-  );
-}
 
 function SectionLabel({ children }: { children: string }) {
   return (
@@ -158,7 +143,7 @@ export function SignupScreen() {
         />
       }
     >
-      <StepDots step={step} />
+      <StepDots step={step} total={2} className="mb-6" />
 
       {step === 1 ? (
         <Animated.View key="step-1" entering={FadeIn.duration(250)}>

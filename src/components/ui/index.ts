@@ -7,5 +7,6 @@ export { Logo } from "./Logo";
 export { OptionCard } from "./OptionCard";
 export { Screen } from "./Screen";
 export { SegmentedControl } from "./SegmentedControl";
+export { StepDots } from "./StepDots";
 export { Text, type TextProps, type TextWeight } from "./Text";
 export { TextField } from "./TextField";
