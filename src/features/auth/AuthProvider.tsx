@@ -31,6 +31,8 @@ interface AuthContextValue {
   signup: (form: SignupForm) => Promise<SignupResult>;
   pendingSignup: SignupResult | null;
   finishSignup: () => void;
+  /** Replaces the signed-in user (and persists it) after a profile change. */
+  updateUser: (user: User) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -51,6 +53,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!isMounted) return;
         setUser(restoredUser);
         setIsLoading(false);
+
+        // The saved copy may be stale (e.g. onboarding finished on the web).
+        // Refresh it quietly; the app works fine with the old copy meanwhile.
+        if (restoredUser) {
+          authService
+            .fetchProfile(restoredUser)
+            .then(async (fresh) => {
+              if (!isMounted || !fresh) return;
+              await session.saveUser(fresh);
+              setUser((current) => (current ? fresh : current));
+            })
+            .catch(() => {});
+        }
       });
 
     // Whenever the session ends, drop the user and every cached query.
@@ -84,6 +99,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPendingSignup(null);
   }, [pendingSignup]);
 
+  const updateUser = useCallback(async (next: User) => {
+    setUser(next);
+    await session.saveUser(next);
+  }, []);
+
   const logout = useCallback(() => authService.logout(), []);
 
   const value = useMemo(
@@ -95,9 +115,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signup,
       pendingSignup,
       finishSignup,
+      updateUser,
       logout,
     }),
-    [user, isLoading, login, signup, pendingSignup, finishSignup, logout],
+    [
+      user,
+      isLoading,
+      login,
+      signup,
+      pendingSignup,
+      finishSignup,
+      updateUser,
+      logout,
+    ],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;
