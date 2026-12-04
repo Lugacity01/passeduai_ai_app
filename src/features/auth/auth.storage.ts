@@ -1,5 +1,21 @@
-import * as SecureStore from "expo-secure-store";
+import * as ExpoSecureStore from "expo-secure-store";
+import { Platform } from "react-native";
+
 import type { User } from "./auth.types";
+
+/**
+ * SecureStore (Keychain / Keystore) on devices. It has no web build, so the
+ * web preview falls back to localStorage, which is fine for development.
+ */
+const SecureStore =
+  Platform.OS === "web"
+    ? {
+        setItemAsync: async (key: string, value: string) =>
+          localStorage.setItem(key, value),
+        getItemAsync: async (key: string) => localStorage.getItem(key),
+        deleteItemAsync: async (key: string) => localStorage.removeItem(key),
+      }
+    : ExpoSecureStore;
 
 const ACCESS_TOKEN_KEY = "passedu_access_token";
 const REFRESH_TOKEN_KEY = "passedu_refresh_token";
