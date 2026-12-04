@@ -19,8 +19,11 @@ interface AuthShellProps {
   subtitle?: string;
   /** Small label above the title, e.g. "Step 1 of 2". */
   eyebrow?: string;
-  /** Override the back button. Defaults to going back, or to /welcome. */
-  onBack?: () => void;
+  /**
+   * Override the back button. Defaults to going back, or to /welcome.
+   * Pass null to hide it (e.g. the first onboarding step).
+   */
+  onBack?: (() => void) | null;
   children: ReactNode;
   footer?: ReactNode;
 }
@@ -36,8 +39,11 @@ export function AuthShell({
 }: AuthShellProps) {
   const insets = useSafeAreaInsets();
   const goBack =
-    onBack ??
-    (() => (router.canGoBack() ? router.back() : router.replace("/welcome")));
+    onBack === null
+      ? null
+      : (onBack ??
+        (() =>
+          router.canGoBack() ? router.back() : router.replace("/welcome")));
 
   return (
     <View className="flex-1 bg-white">
@@ -63,15 +69,19 @@ export function AuthShell({
         >
           <View className="px-6 pb-9" style={{ paddingTop: insets.top + 12 }}>
             <View className="h-11 flex-row items-center justify-between">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Go back"
-                hitSlop={8}
-                onPress={goBack}
-                className="h-11 w-11 items-center justify-center rounded-full bg-white/10 active:bg-white/20"
-              >
-                <Icon name="arrow-back" size={22} color={colors.white} />
-              </Pressable>
+              {goBack ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Go back"
+                  hitSlop={8}
+                  onPress={goBack}
+                  className="h-11 w-11 items-center justify-center rounded-full bg-white/10 active:bg-white/20"
+                >
+                  <Icon name="arrow-back" size={22} color={colors.white} />
+                </Pressable>
+              ) : (
+                <View />
+              )}
               <Logo tone="light" showWordmark={false} />
             </View>
 
