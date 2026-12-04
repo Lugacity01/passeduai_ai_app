@@ -1,10 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
+import { Redirect } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Icon, Text, type IconName } from "@/components/ui";
 import { useAuth } from "@/features/auth";
+import { getNextRoute } from "@/features/onboarding/routing";
 import { colors, gradients } from "@/theme";
 
 function initials(name: string) {
@@ -45,6 +47,10 @@ export function HomeScreen() {
   const logoutMutation = useMutation({ mutationFn: logout });
 
   if (!user) return null;
+
+  // A stale session can land here before setup is finished.
+  const nextRoute = getNextRoute(user);
+  if (nextRoute !== "/home") return <Redirect href={nextRoute} />;
 
   const firstName = user.fullName.split(" ")[0];
   const prepLabel =
