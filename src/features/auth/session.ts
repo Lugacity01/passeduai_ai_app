@@ -110,6 +110,17 @@ export const session = {
     return user;
   },
 
+  /** Some endpoints (e.g. saving the academic profile) issue a new token. */
+  async setAccessToken(token: string) {
+    accessToken = token;
+    await authStorage.saveAccessToken(token);
+  },
+
+  /** Persists the latest copy of the user so restarts resume correctly. */
+  saveUser(user: User) {
+    return authStorage.saveUser(user);
+  },
+
   end,
 
   /** Called whenever the session ends (logout or rejected refresh). */
