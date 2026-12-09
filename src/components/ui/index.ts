@@ -1,6 +1,7 @@
 export { Button } from "./Button";
 export { Checkbox } from "./Checkbox";
 export { Chip } from "./Chip";
+export { Dialog } from "./Dialog";
 export { ErrorBanner } from "./ErrorBanner";
 export { Icon, type IconName } from "./Icon";
 export { Logo } from "./Logo";
