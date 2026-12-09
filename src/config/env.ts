@@ -10,4 +10,6 @@ if (!apiUrl) {
 
 export const env = {
   apiUrl: apiUrl.replace(/\/+$/, ""),
+  /** "mock" (default) uses sample exams; "live" calls the exam endpoints. */
+  examSource: process.env.EXPO_PUBLIC_EXAM_SOURCE === "live" ? "live" : "mock",
 } as const;
