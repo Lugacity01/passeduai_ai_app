@@ -86,7 +86,7 @@ None of the new endpoints has a response example yet, so the screens are built a
 2. **Results**: score, per-subject breakdown, review each answer (correct / wrong / all), "Explain with AI".
 3. **Attempt history**: list of past exams, then each exam's results.
 4. **AI Tutor**: chat that uses credits. Voice comes later.
-5. **Analytics**: accuracy by subject, trend over time, weak topics.
+5. **Analytics** ✅ built (src/features/progress): score trend, accuracy by subject, streak and a "focus next" subject, all computed from exam history. Weak _topics_ need topic tags on questions from the backend.
 6. **Credits and plans**:
    - Starter ₦2,000/mo (100 credits)
    - Standard ₦5,000/mo (400 credits)
