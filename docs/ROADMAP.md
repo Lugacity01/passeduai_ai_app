@@ -76,6 +76,8 @@ Subjects are sent by **name** ("English Language"), not by course id. The user o
 
 None of the new endpoints has a response example yet, so the screens are built against a typed mock service shaped on our best guess. Each response shape is swapped in once the backend confirms it.
 
+**Items 1 to 3 are ✅ built (src/features/exam)** and run on sample questions (`src/features/exam/mock`). The real endpoints are wired in `liveExamApi.ts`; set `EXPO_PUBLIC_EXAM_SOURCE=live` to use them. Its response readers are guesses until the docs gain examples.
+
 1. **CBT exam**:
    - setup (practice or mock, subjects)
    - question screen with timer, question grid, flag and next/previous
