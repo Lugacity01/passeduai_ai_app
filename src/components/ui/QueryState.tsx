@@ -52,13 +52,15 @@ export function QueryState({
         <Text className="text-center text-sm leading-5 text-ink-600">
           {error ? getErrorMessage(error) : emptyLabel}
         </Text>
-        <Button
-          label="Try again"
-          variant="secondary"
-          size="md"
-          leftIcon="refresh"
-          onPress={onRetry}
-        />
+        {error ? (
+          <Button
+            label="Try again"
+            variant="secondary"
+            size="md"
+            leftIcon="refresh"
+            onPress={onRetry}
+          />
+        ) : null}
       </View>
     );
   }
