@@ -240,11 +240,13 @@ function ExploreTile({
   title,
   body,
   href,
+  soon = false,
 }: {
   icon: IconName;
   title: string;
   body: string;
   href: "/tutor" | "/progress";
+  soon?: boolean;
 }) {
   return (
     <Pressable
@@ -257,11 +259,13 @@ function ExploreTile({
         <View className="h-10 w-10 items-center justify-center rounded-xl bg-accent-100">
           <Icon name={icon} size={20} color={colors.primary[700]} />
         </View>
-        <View className="rounded-full bg-ink-100 px-2 py-0.5">
-          <Text weight="bold" className="text-[10px] uppercase text-ink-500">
-            Soon
-          </Text>
-        </View>
+        {soon ? (
+          <View className="rounded-full bg-ink-100 px-2 py-0.5">
+            <Text weight="bold" className="text-[10px] uppercase text-ink-500">
+              Soon
+            </Text>
+          </View>
+        ) : null}
       </View>
       <View className="gap-0.5">
         <Text weight="bold" className="text-[15px]">
@@ -291,6 +295,7 @@ export function HomeScreen() {
             title="AI Tutor"
             body="Ask anything and get it explained"
             href="/tutor"
+            soon
           />
           <ExploreTile
             icon="stats-chart"
