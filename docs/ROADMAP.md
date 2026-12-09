@@ -57,16 +57,31 @@ Done means a new JAMB student and a new Post-UTME student can both sign up and f
 
 Done means the full navigation exists, every tab renders, and Home and Profile show real data.
 
-## Phase 3: Core features (UI can be built now; endpoints still needed)
+## Phase 3: Core features
 
-The website advertises these, but the docs don't cover them yet. I'll build the screens against a typed mock service so they work in the app, then swap in the real endpoints.
+### Exam endpoints now in the docs (added 6 Dec 2026)
+
+| What                              | Call                                                                                                                   |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Generate a practice exam          | `POST /api/questions/generate-multiple { subjects: string[], exam_type: "practice" }`                                  |
+| Generate a mock exam              | same call with `exam_type: "mock"`                                                                                     |
+| Stream question generation        | `POST /api/questions/generate-multiple?stream=true`                                                                    |
+| Questions for one subject         | `GET /api/questions/:subjectId`                                                                                        |
+| Submit an exam                    | `/api/submit { attemptId, userId, subjects, duration, answers: [{ questionId, subject, userAnswer, correctAnswer }] }` |
+| A student's attempts              | `GET /api/attempts/:userId`                                                                                            |
+| One full attempt                  | `GET /api/:attemptId`                                                                                                  |
+| Its correct / wrong / all answers | `GET /api/:attemptId/correct`, `/wrong`, `/full`                                                                       |
+
+Subjects are sent by **name** ("English Language"), not by course id. The user object now also carries `mock_enabled` and `mock_registered`. Mock exams are probably gated on these.
+
+None of the new endpoints has a response example yet, so the screens are built against a typed mock service shaped on our best guess. Each response shape is swapped in once the backend confirms it.
 
 1. **CBT exam**:
-   - setup (subjects, number of questions, timed or untimed)
+   - setup (practice or mock, subjects)
    - question screen with timer, question grid, flag and next/previous
    - submit confirmation
    - auto-submit when time runs out
-2. **Results**: score, per-subject breakdown, review each answer, "Explain with AI".
+2. **Results**: score, per-subject breakdown, review each answer (correct / wrong / all), "Explain with AI".
 3. **Attempt history**: list of past exams, then each exam's results.
 4. **AI Tutor**: chat that uses credits. Voice comes later.
 5. **Analytics**: accuracy by subject, trend over time, weak topics.
@@ -79,7 +94,16 @@ The website advertises these, but the docs don't cover them yet. I'll build the 
 
 ## Questions for the backend team
 
-- Endpoints and response shapes for exams (generate, submit, results, history), the AI tutor, analytics, and payment (transaction init and verify).
+- **Exam endpoints (new):**
+  - Response examples for every new endpoint. What does `generate-multiple` return: an `attemptId`, the questions, and in what shape (options, answer key)?
+  - What format does `?stream=true` send (SSE, NDJSON), and what does each chunk contain?
+  - `Submit Exam` is listed as **GET** with a body. Should it be POST?
+  - Submit expects the app to send `correctAnswer` for every question. That means the answer key reaches the phone before submission, so a student could read it. Can the server grade from `userAnswer` alone?
+  - What does `duration` mean (seconds taken or time allowed), and is there a time limit per exam type?
+  - `GET /api/:attemptId` sits at the API root. Is that the final path, or will it move under `/api/attempts/`?
+  - What do `mock_enabled` and `mock_registered` control, and how does a student register for mock?
+  - How many credits does each exam cost, and what error comes back when credits run out?
+- Endpoints and response shapes for the AI tutor, analytics, and payment (transaction init and verify).
 - `POST /api/signup` isn't in the docs, but the app and the website both use it. Please confirm it's the supported path.
 - What is the response shape for `GET /user/:id/profile` and `PATCH /user/prep-type`? The docs show none.
 - Is there a password reset flow, and should phone/CBT ID logins require a password?
