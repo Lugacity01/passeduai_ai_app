@@ -96,6 +96,7 @@ None of the new endpoints has a response example yet, so the screens are built a
 
 ## Questions for the backend team
 
+- **Custom API domain (urgent).** Some Nigerian networks block every `*.vercel.app` address: the backend times out on them, while the same server answers on Vercel's custom-domain IP (76.76.21.21). Students on those networks can't log in. Please serve the API from a custom domain such as `api.passeduai.com`.
 - **Exam endpoints (new):**
   - Response examples for every new endpoint. What does `generate-multiple` return: an `attemptId`, the questions, and in what shape (options, answer key)?
   - What format does `?stream=true` send (SSE, NDJSON), and what does each chunk contain?
