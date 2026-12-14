@@ -112,15 +112,15 @@ export function WelcomeScreen() {
             className="gap-3"
           >
             <Button
-              label="Create free account"
+              label="I already have an account"
               variant="light"
               rightIcon="arrow-forward"
-              onPress={() => router.push("/signup")}
+              onPress={() => router.push("/login")}
             />
             <Button
-              label="I already have an account"
+              label="Create free account"
               variant="outlineLight"
-              onPress={() => router.push("/login")}
+              onPress={() => router.push("/signup")}
             />
           </Animated.View>
         </View>
