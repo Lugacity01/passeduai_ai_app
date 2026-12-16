@@ -24,7 +24,7 @@ export function ComingSoon({
   features,
 }: ComingSoonProps) {
   return (
-    <TabScreen title={title} subtitle={subtitle}>
+    <TabScreen title={title} subtitle={subtitle} animate={false}>
       <Animated.View
         entering={ZoomIn.springify().damping(16)}
         className="overflow-hidden rounded-3xl"
