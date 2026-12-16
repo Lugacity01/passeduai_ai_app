@@ -27,64 +27,67 @@ export function TabBar({
 
   return (
     <View
-      className="flex-row border-t border-ink-100 bg-white px-2 pt-2"
+      className="border-t border-ink-100 bg-white px-2 pt-2"
       style={{ paddingBottom: Math.max(insets.bottom, 10) }}
     >
-      {state.routes.map((route, index) => {
-        const focused = state.index === index;
-        const { options } = descriptors[route.key];
-        const label =
-          typeof options.title === "string" ? options.title : route.name;
-        const [inactiveIcon, activeIcon] = TAB_ICONS[route.name] ?? [
-          "ellipse-outline",
-          "ellipse",
-        ];
+      {/* Phone-width row, centred on tablets and desktop web. */}
+      <View className="w-full max-w-md flex-row self-center">
+        {state.routes.map((route, index) => {
+          const focused = state.index === index;
+          const { options } = descriptors[route.key];
+          const label =
+            typeof options.title === "string" ? options.title : route.name;
+          const [inactiveIcon, activeIcon] = TAB_ICONS[route.name] ?? [
+            "ellipse-outline",
+            "ellipse",
+          ];
 
-        const onPress = () => {
-          const event = emitter.emit({
-            type: "tabPress",
-            target: route.key,
-            canPreventDefault: true,
-          });
-          if (!focused && !event.defaultPrevented) {
-            selectionHaptic();
-            navigateToTab(route.key);
-          }
-        };
+          const onPress = () => {
+            const event = emitter.emit({
+              type: "tabPress",
+              target: route.key,
+              canPreventDefault: true,
+            });
+            if (!focused && !event.defaultPrevented) {
+              selectionHaptic();
+              navigateToTab(route.key);
+            }
+          };
 
-        return (
-          <Pressable
-            key={route.key}
-            accessibilityRole="tab"
-            accessibilityLabel={label}
-            accessibilityState={{ selected: focused }}
-            onPress={onPress}
-            className="flex-1 items-center gap-1 py-1"
-          >
-            <View
-              className={cn(
-                "h-8 w-14 items-center justify-center rounded-full",
-                focused && "bg-primary-50",
-              )}
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityLabel={label}
+              accessibilityState={{ selected: focused }}
+              onPress={onPress}
+              className="flex-1 items-center gap-1 py-1"
             >
-              <Icon
-                name={focused ? activeIcon : inactiveIcon}
-                size={21}
-                color={focused ? colors.primary[700] : colors.ink[400]}
-              />
-            </View>
-            <Text
-              weight={focused ? "bold" : "medium"}
-              className={cn(
-                "text-[11px]",
-                focused ? "text-primary-700" : "text-ink-500",
-              )}
-            >
-              {label}
-            </Text>
-          </Pressable>
-        );
-      })}
+              <View
+                className={cn(
+                  "h-8 w-14 items-center justify-center rounded-full",
+                  focused && "bg-primary-50",
+                )}
+              >
+                <Icon
+                  name={focused ? activeIcon : inactiveIcon}
+                  size={21}
+                  color={focused ? colors.primary[700] : colors.ink[400]}
+                />
+              </View>
+              <Text
+                weight={focused ? "bold" : "medium"}
+                className={cn(
+                  "text-[11px]",
+                  focused ? "text-primary-700" : "text-ink-500",
+                )}
+              >
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
