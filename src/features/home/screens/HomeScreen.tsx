@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
+import { GrowBar } from "@/components/motion/GrowBar";
 import { SectionHeader, TabScreen } from "@/components/layout/TabScreen";
 import { Button, Icon, QueryState, Text, type IconName } from "@/components/ui";
 import { useAuth, type User } from "@/features/auth";
@@ -148,9 +149,10 @@ function AggregateCard({ user }: { user: User }) {
 
       {typeof aggregate === "number" ? (
         <View className="h-2 overflow-hidden rounded-full bg-ink-100">
-          <View
+          <GrowBar
+            percent={aggregate}
+            delay={250}
             className="h-full rounded-full bg-primary-600"
-            style={{ width: `${Math.min(Math.max(aggregate, 0), 100)}%` }}
           />
         </View>
       ) : null}
@@ -285,7 +287,8 @@ export function HomeScreen() {
     <TabScreen>
       <Header user={user} />
       <PracticeHero user={user} />
-      <AggregateCard user={user} />
+      {/* Only Post-UTME students have one; skip the empty slot otherwise. */}
+      {getAcademicProfile(user) ? <AggregateCard user={user} /> : null}
       <SubjectsSection user={user} />
       <View>
         <SectionHeader title="Explore" />
