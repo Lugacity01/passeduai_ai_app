@@ -3,8 +3,11 @@ import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useMemo, useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { GrowBar } from "@/components/motion/GrowBar";
+import { Stagger } from "@/components/motion/Stagger";
 import {
   Button,
   ErrorBanner,
@@ -113,7 +116,7 @@ function SubjectBreakdown({ attempt }: { attempt: AttemptDetail }) {
       <Text weight="bold" className="text-base">
         By subject
       </Text>
-      {attempt.bySubject.map((score) => {
+      {attempt.bySubject.map((score, index) => {
         const percentage = Math.round((score.correct / score.total) * 100);
         return (
           <View key={score.subject} className="gap-2">
@@ -130,12 +133,13 @@ function SubjectBreakdown({ attempt }: { attempt: AttemptDetail }) {
               </Text>
             </View>
             <View className="h-2 overflow-hidden rounded-full bg-ink-100">
-              <View
+              <GrowBar
+                percent={percentage}
+                delay={400 + index * 80}
                 className={cn(
                   "h-full rounded-full",
                   BAR_COLOR[scoreTone(percentage)],
                 )}
-                style={{ width: `${percentage}%` }}
               />
             </View>
           </View>
@@ -195,57 +199,65 @@ export function ResultScreen() {
           <View>
             <Header attempt={data} />
             <View className="w-full max-w-md gap-6 self-center px-5 pt-6">
-              <View className="gap-3">
-                <ErrorBanner
-                  message={again.error ? getErrorMessage(again.error) : null}
-                />
-                <View className="flex-row gap-3">
-                  <Button
-                    label="Try again"
-                    leftIcon="refresh"
-                    size="md"
-                    loading={again.isPending}
-                    onPress={() =>
-                      again.mutate({
-                        subjects: data.subjects,
-                        examType: data.examType,
-                      })
-                    }
-                    className="flex-1"
+              <Stagger delay={250}>
+                <View className="gap-3">
+                  <ErrorBanner
+                    message={again.error ? getErrorMessage(again.error) : null}
                   />
-                  <Button
-                    label="Done"
-                    variant="outline"
-                    size="md"
-                    onPress={close}
-                    className="flex-1"
+                  <View className="flex-row gap-3">
+                    <Button
+                      label="Try again"
+                      leftIcon="refresh"
+                      size="md"
+                      loading={again.isPending}
+                      onPress={() =>
+                        again.mutate({
+                          subjects: data.subjects,
+                          examType: data.examType,
+                        })
+                      }
+                      className="flex-1"
+                    />
+                    <Button
+                      label="Done"
+                      variant="outline"
+                      size="md"
+                      onPress={close}
+                      className="flex-1"
+                    />
+                  </View>
+                </View>
+
+                {data.bySubject.length > 0 ? (
+                  <SubjectBreakdown attempt={data} />
+                ) : null}
+
+                <View className="gap-3">
+                  <Text weight="bold" className="text-base">
+                    Review answers
+                  </Text>
+                  <SegmentedControl
+                    options={[
+                      { value: "all", label: `All (${data.total})` },
+                      { value: "wrong", label: `Wrong (${wrongCount})` },
+                      { value: "correct", label: `Right (${data.correct})` },
+                    ]}
+                    value={filter}
+                    onChange={setFilter}
                   />
                 </View>
-              </View>
-
-              <SubjectBreakdown attempt={data} />
-
-              <View className="gap-3">
-                <Text weight="bold" className="text-base">
-                  Review answers
-                </Text>
-                <SegmentedControl
-                  options={[
-                    { value: "all", label: `All (${data.total})` },
-                    { value: "wrong", label: `Wrong (${wrongCount})` },
-                    { value: "correct", label: `Right (${data.correct})` },
-                  ]}
-                  value={filter}
-                  onChange={setFilter}
-                />
-              </View>
+              </Stagger>
             </View>
           </View>
         }
-        renderItem={({ item: { item, number } }) => (
-          <View className="w-full max-w-md self-center px-5 pt-3">
+        renderItem={({ item: { item, number }, index }) => (
+          <Animated.View
+            // Only the first few cards are on screen; don't delay the rest.
+            entering={FadeInDown.duration(350).delay(Math.min(index, 4) * 60)}
+            className="w-full max-w-md self-center px-5 pt-3"
+          >
             <ReviewCard item={item} number={number} />
-          </View>
+          </Animated.View>
         )}
         ListEmptyComponent={
           <View className="w-full max-w-md self-center px-5 pt-3">

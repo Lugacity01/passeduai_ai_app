@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { FlatList, Pressable, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon, QueryState, Text } from "@/components/ui";
@@ -51,10 +52,13 @@ export function HistoryScreen() {
             />
           </View>
         }
-        renderItem={({ item }) => (
-          <View className="w-full max-w-md self-center px-5 pb-2.5">
+        renderItem={({ item, index }) => (
+          <Animated.View
+            entering={FadeInDown.duration(350).delay(Math.min(index, 8) * 50)}
+            className="w-full max-w-md self-center px-5 pb-2.5"
+          >
             <AttemptRow attempt={item} />
-          </View>
+          </Animated.View>
         )}
       />
     </View>
