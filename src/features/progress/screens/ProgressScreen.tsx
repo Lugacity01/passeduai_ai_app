@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useMemo } from "react";
 import { View } from "react-native";
 
+import { Stagger } from "@/components/motion/Stagger";
 import { SectionHeader, TabScreen } from "@/components/layout/TabScreen";
 import {
   Button,
@@ -148,50 +149,52 @@ function ProgressContent({ user }: { user: User }) {
     weakest && subjectLevel(weakest.accuracy) !== "strong" ? weakest : null;
 
   return (
-    <>
-      <View className="flex-row flex-wrap gap-3">
-        <StatTile
-          icon="checkmark-done"
-          label="Average score"
-          value={`${stats.accuracy}%`}
-          note={`Best ${stats.best}%`}
-        />
-        <StatTile
-          icon="flame"
-          label="Day streak"
-          value={String(stats.streakDays)}
-          note={`${stats.examsThisWeek} ${stats.examsThisWeek === 1 ? "exam" : "exams"} this week`}
-        />
-        <StatTile
-          icon="document-text"
-          label="Exams taken"
-          value={String(stats.exams)}
-        />
-        <StatTile
-          icon="help-circle"
-          label="Questions answered"
-          value={String(stats.questions)}
-        />
-      </View>
+    <View className="gap-6">
+      <Stagger delay={120}>
+        <View className="flex-row flex-wrap gap-3">
+          <StatTile
+            icon="checkmark-done"
+            label="Average score"
+            value={`${stats.accuracy}%`}
+            note={`Best ${stats.best}%`}
+          />
+          <StatTile
+            icon="flame"
+            label="Day streak"
+            value={String(stats.streakDays)}
+            note={`${stats.examsThisWeek} ${stats.examsThisWeek === 1 ? "exam" : "exams"} this week`}
+          />
+          <StatTile
+            icon="document-text"
+            label="Exams taken"
+            value={String(stats.exams)}
+          />
+          <StatTile
+            icon="help-circle"
+            label="Questions answered"
+            value={String(stats.questions)}
+          />
+        </View>
 
-      {focus ? <FocusCard subject={focus} /> : null}
+        {focus ? <FocusCard subject={focus} /> : null}
 
-      <View>
-        <SectionHeader title="Score trend" />
-        <ScoreTrendChart points={stats.trend} />
-      </View>
+        <View>
+          <SectionHeader title="Score trend" />
+          <ScoreTrendChart points={stats.trend} />
+        </View>
 
-      <View>
-        <SectionHeader title="By subject" />
-        {stats.subjects.length > 0 ? (
-          <SubjectAccuracy subjects={stats.subjects} />
-        ) : (
-          <Text className="text-sm text-ink-500">
-            Subject scores show up after your next exam.
-          </Text>
-        )}
-      </View>
-    </>
+        <View>
+          <SectionHeader title="By subject" />
+          {stats.subjects.length > 0 ? (
+            <SubjectAccuracy subjects={stats.subjects} />
+          ) : (
+            <Text className="text-sm text-ink-500">
+              Subject scores show up after your next exam.
+            </Text>
+          )}
+        </View>
+      </Stagger>
+    </View>
   );
 }
 

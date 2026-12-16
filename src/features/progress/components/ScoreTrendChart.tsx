@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
+import { GrowBar } from "@/components/motion/GrowBar";
 import { Text } from "@/components/ui";
 import { EXAM_TYPE_LABEL } from "@/features/exam/grading";
 import { cn } from "@/lib/cn";
@@ -63,7 +64,7 @@ export function ScoreTrendChart({ points }: { points: TrendPoint[] }) {
           ))}
 
           <View className="flex-1 flex-row items-end">
-            {points.map((point) => {
+            {points.map((point, index) => {
               const active = point.attemptId === selected?.attemptId;
               return (
                 <Pressable
@@ -78,17 +79,15 @@ export function ScoreTrendChart({ points }: { points: TrendPoint[] }) {
                   // The whole column is the hit target, not just the bar.
                   className="h-full flex-1 items-center justify-end px-[3px]"
                 >
-                  <View
+                  <GrowBar
+                    vertical
+                    percent={point.percentage}
+                    delay={200 + index * 60}
                     className={cn(
                       "w-full max-w-[22px] rounded-t",
                       active ? "bg-primary-700" : "bg-primary-200",
                     )}
-                    style={{
-                      height: Math.max(
-                        (point.percentage / 100) * PLOT_HEIGHT,
-                        2,
-                      ),
-                    }}
+                    style={{ minHeight: 2 }}
                   />
                 </Pressable>
               );
